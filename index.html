@@ -135,16 +135,30 @@
     <button onclick="alternarPerfilEstudo('adulto')" class="text-[11px] underline hover:text-emerald-900 font-bold shrink-0 ml-2 cursor-pointer">Voltar para Adulto</button>
   </div>
 
-    <!-- Barra de Navegação de Semanas & Salto Rápido de Conteúdo -->
-    <div class="bg-[#f1f3f5] text-[#212529] px-3 sm:px-6 py-2 flex items-center justify-between text-xs font-semibold border-b border-[#dee2e6] gap-2">
-      <!-- Navegação de Semanas -->
-      <div class="flex items-center gap-1 min-w-0">
-        <button onclick="mudarSemanaRelativa(-1)" title="Semana anterior" class="p-1 px-2 rounded hover:bg-black/5 text-[#4a3b69] font-bold text-sm">◀</button>
-        <div class="flex items-center gap-1 min-w-0">
-          <span class="text-[#6c757d] hidden xs:inline">Semana:</span>
-          <select id="seletor-semana" onchange="selecionarSemana(this.value, true)" class="bg-transparent font-bold text-[#4a3b69] focus:outline-none cursor-pointer max-w-[130px] sm:max-w-none truncate"></select>
+    <!-- Barra da Semana Vigente & Menu Oculto de Outras Semanas -->
+    <div class="bg-[#f1f3f5] text-[#212529] px-3 sm:px-6 py-2 flex items-center justify-between text-xs font-semibold border-b border-[#dee2e6] gap-2 relative">
+      <!-- Semana Vigente + Botão Menu Outras Semanas -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm shrink-0">📅</span>
+          <span id="label-semana-ativa" class="font-bold text-[#4a3b69] truncate">Semana Atual</span>
         </div>
-        <button onclick="mudarSemanaRelativa(1)" title="Próxima semana" class="p-1 px-2 rounded hover:bg-black/5 text-[#4a3b69] font-bold text-sm">▶</button>
+
+        <button id="btn-voltar-semana-atual" onclick="irParaSemanaAtual()" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold border border-emerald-300 transition shrink-0 cursor-pointer" title="Voltar para a semana vigente">
+          ↺ Semana Atual
+        </button>
+
+        <!-- Menu Oculto para Estudos Antigos e Futuros -->
+        <div class="relative shrink-0">
+          <button id="btn-menu-semanas" type="button" onclick="toggleMenuSemanas(event)" class="px-2.5 py-1 rounded-md bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#4a3b69] text-[11px] font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer" title="Ver estudos anteriores ou futuros">
+            <span>📆</span>
+            <span class="hidden sm:inline">Outras semanas</span>
+            <span class="text-[9px]">▾</span>
+          </button>
+          <div id="menu-outras-semanas" class="hidden absolute left-0 mt-1.5 w-72 max-h-80 overflow-y-auto bg-white rounded-xl border border-[#dee2e6] shadow-xl z-50 p-2 space-y-2 text-left">
+            <!-- Preenchido dinamicamente por popularSeletorSemanas() -->
+          </div>
+        </div>
       </div>
 
       <!-- Salto Rápido / Índice de Parágrafos ou Partes -->
@@ -3533,8 +3547,13 @@
       return 47;
     }
 
+    function resolverModoReuniaoPadrao(d = new Date()) {
+      const dia = d.getDay(); // 0 = Domingo, 6 = Sábado
+      return (dia === 0 || dia === 6) ? 'sentinela' : 'meio_semana';
+    }
+
     let semanaAtiva = resolverSemanaPadrao();
-    let modoAtual = "meio_semana";
+    let modoAtual = resolverModoReuniaoPadrao();
 
     const coresSecao = {
       TESOUROS: { border: "border-[#596b7a]", text: "text-[#596b7a]", bgBadge: "bg-[#596b7a]", label: "TESOUROS DA PALAVRA DE DEUS" },
@@ -3542,40 +3561,124 @@
       VIDACRISTA: { border: "border-[#9e2a2b]", text: "text-[#9e2a2b]", bgBadge: "bg-[#9e2a2b]", label: "NOSSA VIDA CRISTÃ" }
     };
 
-    // Inicialização da Página (Carregamento instantâneo)
+    // Inicialização da Página (Carregamento instantâneo na semana e reunião vigentes)
     window.addEventListener('DOMContentLoaded', () => {
       try { inicializarPerfilUsuario(); } catch (e) { console.warn(e); }
       try { verificarDicaAssistente(); } catch (e) { console.warn(e); }
       try { configurarMonitorScroll(); } catch (e) { console.warn(e); }
+
+      const semInicial = resolverSemanaPadrao();
+      modoAtual = resolverModoReuniaoPadrao();
+
+      // Atualiza visual das abas conforme o dia da semana
+      const tabMeio = document.getElementById('tab-meio-semana');
+      const tabSent = document.getElementById('tab-sentinela');
+      const baseClass = "flex-1 py-2.5 text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-2 cursor-pointer";
+      const activeClass = "flex-1 py-2.5 text-xs font-bold text-center border-b-2 border-white text-white transition whitespace-nowrap px-2 cursor-pointer";
+      if (tabMeio) tabMeio.className = modoAtual === 'meio_semana' ? activeClass : baseClass;
+      if (tabSent) tabSent.className = modoAtual === 'sentinela' ? activeClass : baseClass;
+
       try { popularSeletorSemanas(); } catch (e) { console.warn(e); }
 
-      // 1. Renderiza IMEDIATAMENTE com os dados locais para nunca travar na tela de carregamento
-      try { selecionarSemana(43); } catch (e) { console.error('Erro ao renderizar semana:', e); }
+      // 1. Renderiza IMEDIATAMENTE a semana vigente com os dados locais
+      try { selecionarSemana(semInicial, false); } catch (e) { console.error('Erro ao renderizar semana:', e); }
 
       // 2. Sincroniza em segundo plano com a nuvem sem bloquear a renderização inicial
       sincronizarComSupabase().then(() => {
-        try { popularSeletorSemanas(); } catch (e) {}
+        try {
+          popularSeletorSemanas();
+          const semReal = obterSemanaAtualCalculada();
+          if (bancoSemanasJW[semReal] && semanaAtiva !== semReal && !semanaEscolhidaManualmente) {
+            selecionarSemana(semReal, false);
+          }
+        } catch (e) {}
       }).catch(err => console.warn('Sync offline:', err));
+
+      // Fecha menu de outras semanas ao clicar fora
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('menu-outras-semanas');
+        const btn = document.getElementById('btn-menu-semanas');
+        if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          menu.classList.add('hidden');
+        }
+      });
 
       try { registrarServiceWorker(); } catch (e) {}
     });
 
-    function popularSeletorSemanas() {
-      const seletor = document.getElementById('seletor-semana');
-      const valAtual = seletor.value || semanaAtiva;
-      seletor.innerHTML = '';
-      
-      const semanas = Object.keys(bancoSemanasJW).map(Number).sort((a,b) => a - b);
-      semanas.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s;
-        const dados = bancoSemanasJW[s];
-        const tit = dados?.meioSemana?.titulo || `Semana ${s}`;
-        opt.innerText = `${tit} (Semana ${s}${s === 43 ? ' - Atual' : ''})`;
-        seletor.appendChild(opt);
-      });
+    let semanaEscolhidaManualmente = false;
 
-      seletor.value = valAtual;
+    function toggleMenuSemanas(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('menu-outras-semanas');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function atualizarLabelSemana() {
+      const semanaReal = obterSemanaAtualCalculada();
+      const label = document.getElementById('label-semana-ativa');
+      const btnVoltar = document.getElementById('btn-voltar-semana-atual');
+      const dados = bancoSemanasJW[semanaAtiva];
+      const tit = dados?.meioSemana?.titulo || ('Semana ' + semanaAtiva);
+      const isAtual = (semanaAtiva === semanaReal);
+
+      if (label) {
+        label.innerText = tit + (isAtual ? ' • Atual' : ' (Sem. ' + semanaAtiva + ')');
+      }
+      if (btnVoltar) {
+        if (isAtual) btnVoltar.classList.add('hidden');
+        else btnVoltar.classList.remove('hidden');
+      }
+    }
+
+    function irParaSemanaAtual() {
+      semanaEscolhidaManualmente = false;
+      const semPadrao = resolverSemanaPadrao();
+      const menu = document.getElementById('menu-outras-semanas');
+      if (menu) menu.classList.add('hidden');
+      selecionarSemana(semPadrao, false);
+    }
+
+    function popularSeletorSemanas() {
+      const menu = document.getElementById('menu-outras-semanas');
+      if (!menu) {
+        atualizarLabelSemana();
+        return;
+      }
+
+      const semanaReal = obterSemanaAtualCalculada();
+      const semanas = Object.keys(bancoSemanasJW).map(Number).sort((a,b) => a - b);
+
+      const atuais = semanas.filter(s => s === semanaReal);
+      const anteriores = semanas.filter(s => s < semanaReal).reverse();
+      const futuras = semanas.filter(s => s > semanaReal);
+
+      const renderGrupo = (tituloGrupo, lista, badgeAtual = false) => {
+        if (!lista.length) return '';
+        let bloco = '<div class="space-y-1"><div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6c757d]">' + tituloGrupo + '</div>';
+        lista.forEach(s => {
+          const dados = bancoSemanasJW[s];
+          const tit = dados?.meioSemana?.titulo || ('Semana ' + s);
+          const selecionada = (s === semanaAtiva);
+          const cls = selecionada
+            ? 'w-full text-left px-2.5 py-2 rounded-lg text-xs font-bold bg-purple-100 text-[#4a3b69] flex items-center justify-between gap-2 cursor-pointer'
+            : 'w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-[#212529] hover:bg-[#f8f9fa] flex items-center justify-between gap-2 cursor-pointer';
+          bloco += '<button type="button" onclick="selecionarSemana(' + s + ', true)" class="' + cls + '">' +
+            '<span class="truncate">' + tit + '</span>' +
+            (badgeAtual ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">ATUAL</span>' : '<span class="text-[10px] text-[#6c757d] shrink-0">Sem. ' + s + '</span>') +
+            '</button>';
+        });
+        bloco += '</div>';
+        return bloco;
+      };
+
+      let htmlMenu = '';
+      htmlMenu += renderGrupo('Semana Vigente', atuais, true);
+      htmlMenu += renderGrupo('Estudos Futuros', futuras, false);
+      htmlMenu += renderGrupo('Estudos Anteriores (Arquivo)', anteriores, false);
+
+      menu.innerHTML = htmlMenu;
+      atualizarLabelSemana();
     }
 
     // Sincronização em tempo real com o Supabase ao iniciar
@@ -3651,9 +3754,12 @@
       if (sel) sel.value = "";
     }
 
-    function selecionarSemana(num) {
+    function selecionarSemana(num, manual = false) {
       semanaAtiva = parseInt(num);
-      document.getElementById('seletor-semana').value = semanaAtiva;
+      if (manual) semanaEscolhidaManualmente = true;
+      const menu = document.getElementById('menu-outras-semanas');
+      if (menu) menu.classList.add('hidden');
+      popularSeletorSemanas();
       if (modoAtual === 'meio_semana') {
         renderizarMeioSemana();
       } else if (modoAtual === 'sentinela') {
@@ -3668,7 +3774,7 @@
       const idx = semanas.indexOf(semanaAtiva);
       const novoIdx = idx + delta;
       if (novoIdx >= 0 && novoIdx < semanas.length) {
-        selecionarSemana(semanas[novoIdx]);
+        selecionarSemana(semanas[novoIdx], true);
       }
     }
 
