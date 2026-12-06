@@ -18,15 +18,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido. Use POST.' });
   }
 
-  const { prompt, context, question, tipo, perfilModo } = req.body || {};
+  const { prompt, context, question, tipo, perfilModo, librasModo } = req.body || {};
   const isCrianca = perfilModo === 'crianca' || tipo === 'crianca';
   const apiKey = process.env.GEMINI_API_KEY;
   const textoQuery = (question || prompt || '').toLowerCase();
-  const isDiscurso = tipo === 'discurso' || textoQuery.includes('discurso') || textoQuery.includes('esboço');
-  const isJoias = tipo === 'joias' || textoQuery.includes('joias espirituais') || textoQuery.includes('relação com jeová') || textoQuery.includes('leitura da bíblia desta semana');
-  const isLivro = tipo === 'livro' || textoQuery.includes('estudo bíblico de congregação') || textoQuery.includes('livro coragem') || textoQuery.includes('livro de estudo') || (context || '').toLowerCase().includes('livro:');
-  const isRevisao = tipo === 'revisao' || textoQuery.includes('revisão') || textoQuery.includes('recapitulação') || textoQuery.includes('como responderia') || textoQuery.includes('o que você aprendeu com');
-  const isLibras = tipo === 'libras' || textoQuery.includes('libras') || textoQuery.includes('sinais') || textoQuery.includes('glosa');
+  const isLibras = Boolean(librasModo) || tipo === 'libras' || textoQuery.includes('libras') || textoQuery.includes('sinais') || textoQuery.includes('glosa');
+  const isDiscurso = !isLibras && (tipo === 'discurso' || textoQuery.includes('discurso') || textoQuery.includes('esboço'));
+  const isJoias = !isLibras && (tipo === 'joias' || textoQuery.includes('joias espirituais') || textoQuery.includes('relação com jeová') || textoQuery.includes('leitura da bíblia desta semana'));
+  const isLivro = !isLibras && (tipo === 'livro' || textoQuery.includes('estudo bíblico de congregação') || textoQuery.includes('livro coragem') || textoQuery.includes('livro de estudo') || (context || '').toLowerCase().includes('livro:'));
+  const isRevisao = !isLibras && (tipo === 'revisao' || textoQuery.includes('revisão') || textoQuery.includes('recapitulação') || textoQuery.includes('como responderia') || textoQuery.includes('o que você aprendeu com'));
 
   if (!apiKey) {
     // Retorno simulado com modo fallback se a chave ainda não estiver configurada no Vercel
@@ -56,7 +56,31 @@ export default async function handler(req, res) {
     let systemInstruction = "";
     let userInstruction = "";
 
-    if (isCrianca) {
+    if (isLibras) {
+      systemInstruction = isCrianca
+        ? `Você é um instrutor fluente em LIBRAS ajudando uma CRIANÇA das Testemunhas de Jeová com base na fonte oficial https://www.jw.org/bzs/ a preparar um comentário bem curtinho em Libras (modo GLOSAS).
+Diretrizes estritas:
+1. 🤟 GLOSAS (MAIÚSCULAS): Resuma a resposta em apenas 1 ou 2 frases curtíssimas em GLOSAS (ex: JEOVÁ AMAR NÓS // NÓS OBEDECER FELIZ!). Sem artigos ou preposições.
+2. 😊 MNM: 1 dica curta de expressão facial (ex: sorriso suave, olhar alegre).
+3. 📝 RESUMO: 1 frase bem simples em português.
+Seja direto, resumido e fácil de sinalizar no Salão do Reino.`
+        : `Você é um instrutor e intérprete fluente em LIBRAS (Língua Brasileira de Sinais) das Testemunhas de Jeová, tendo como fonte oficial o site https://www.jw.org/bzs/.
+Seu objetivo é RESUMIR a resposta para o comentário da reunião diretamente no modo GLOSAS, de forma curta, visual e prática para sinalizar no Salão do Reino (20 a 35 segundos).
+
+Diretrizes estritas:
+1. 🤟 GLOSAS (RESUMO DO COMENTÁRIO):
+   - Resuma o ponto principal em 2 a 3 linhas curtas de GLOSAS em letras MAIÚSCULAS na sintaxe visual de Libras (Tópico-Comentário / OSV / SOV), usando "//" para pausas.
+   - Elimine artigos e preposições orais ("o", "a", "de", "para", "em").
+2. 😊 MNM (EXPRESSÃO):
+   - Em 1 linha curta, indique as expressões faciais/corporais essenciais (sobrancelhas, olhar, direção).
+3. 📝 RESUMO EM PORTUGUÊS:
+   - Apenas 1 frase curta resumindo o sentido do comentário.
+NUNCA faça textos longos, rascunhos em inglês ou prefixos como "*Attempt*". Entregue pronto para comentar.`;
+
+      userInstruction = isCrianca
+        ? "Resuma o comentário para uma criança em GLOSAS curtinhas (MAIÚSCULAS), 1 expressão facial e 1 frase simples em português."
+        : "Resuma a resposta para o comentário da reunião no modo GLOSAS (MAIÚSCULAS), com MNM rápido e resumo em 1 frase em português.";
+    } else if (isCrianca) {
       systemInstruction = `Você é um assistente amoroso que ajuda uma CRIANÇA das Testemunhas de Jeová (entre 6 e 11 anos) a preparar seu comentário para a reunião congregacional.
 Seu objetivo é formular uma resposta SUPER SIMPLES, CURTA e FÁCIL (apenas 1 ou 2 frases curtas, no máximo 15 a 20 segundos) em português do Brasil, para a criança ler ou falar no microfone.
 
@@ -118,24 +142,6 @@ Diretrizes estritas:
 4. NUNCA faça rascunhos em inglês e nunca use prefixos como "*Attempt*" ou "Aqui está uma sugestão". Responda diretamente em português do Brasil.`;
 
       userInstruction = "Formule uma resposta de recapitulação direta, bíblica e memorável de 30 a 60 segundos para a pergunta final de A Sentinela.";
-    } else if (isLibras) {
-      systemInstruction = `Você é um instrutor e intérprete fluente em LIBRAS (Língua Brasileira de Sinais) das Testemunhas de Jeová.
-Seu objetivo é ORIENTAR E ESTRUTURAR RESPOSTAS E COMENTÁRIOS EM LIBRAS para as reuniões congregacionais, auxiliando surdos, intérpretes e estudantes.
-
-Diretrizes estritas para orientação em Libras:
-1. ESTRUTURA EM GLOSAS (LETRAS MAIÚSCULAS):
-   - Apresente o comentário na sintaxe visual-espacial de Libras (ordem Tópico-Comentário / Objeto-Sujeito-Verbo ou Sujeito-Objeto-Verbo).
-   - Use palavras em MAIÚSCULAS para representar cada sinal (ex: JEOVÁ, BÍBLIA, NÓS, APRENDER, EXPLICAR).
-   - Não use artigos ou preposições orais.
-2. EXPRESSÕES FACIAIS & CORPORAIS (MNM):
-   - Descreva as expressões faciais obrigatórias (interrogativa com sobrancelhas levantadas/franzidas, afirmativa, intensidade, olhar direcionado).
-3. ESPAÇO & CLASSIFICADORES (CL):
-   - Forneça 1 ou 2 orientações de posicionamento no espaço e uso de classificadores para tornar a mensagem bem visual.
-4. TRADUÇÃO EQUIVALENTE EM PORTUGUÊS:
-   - Apresente a tradução simples em português para conferência.
-5. Formate a resposta de forma limpa, didática e pronta para estudo pessoal e sinalização no Salão do Reino.`;
-
-      userInstruction = "Estruture a resposta para este ponto em Libras com Roteiro em Glosas, Expressões Faciais/Corporais e Tradução Equivalente.";
     } else {
       systemInstruction = `Você é um publicador experiente das Testemunhas de Jeová preparando um comentário para a reunião congregacional (Vida e Ministério ou A Sentinela).
 Seu objetivo é gerar o comentário FINAL pronto para ser falado no microfone (cerca de 30 a 45 segundos).

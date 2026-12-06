@@ -119,6 +119,7 @@ const htmlTemplate = `<!DOCTYPE html>
       </button>
       <button onclick="alternarModoReuniao('libras')" id="tab-libras" class="flex-1 py-2.5 text-[11px] sm:text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-1.5 flex items-center justify-center gap-1">
         <span>🤟</span> LIBRAS
+        <span id="badge-tab-libras-ativo" class="hidden text-[9px] bg-emerald-400 text-emerald-950 px-1.5 py-0.2 rounded-full font-extrabold">ON</span>
       </button>
     </div>
   </header>
@@ -130,6 +131,15 @@ const htmlTemplate = `<!DOCTYPE html>
       <span><strong>Perfil Criança Ativo:</strong> As respostas da IA serão bem curtinhas (1 a 2 frases), simples e fáceis de falar no microfone!</span>
     </div>
     <button onclick="alternarPerfilEstudo('adulto')" class="text-[11px] underline hover:text-amber-950 font-bold shrink-0 ml-2">Voltar para Adulto</button>
+  </div>
+
+  <!-- Banner Informativo do Modo Preparação em Libras Ativo -->
+  <div id="banner-modo-libras" class="hidden bg-emerald-100 border-b border-emerald-300 px-4 py-2 flex items-center justify-between text-xs text-emerald-950 font-semibold shadow-2xs gap-2">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-base">🤟</span>
+      <span><strong>Modo Preparação em Libras (Glosas) Ativo:</strong> Respostas resumidas em <strong>GLOSAS</strong> • Fonte oficial: <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-800 hover:text-emerald-950">jw.org/bzs</a></span>
+    </div>
+    <button onclick="alternarModoLibras(false)" class="text-[11px] underline hover:text-emerald-900 font-bold shrink-0 ml-2 cursor-pointer">Desativar Libras</button>
   </div>
 
     <!-- Barra de Navegação de Semanas & Salto Rápido de Conteúdo -->
@@ -672,6 +682,7 @@ const htmlTemplate = `<!DOCTYPE html>
       } else if (modo === 'sentinela') {
         renderizarSentinela();
       } else if (modo === 'libras') {
+        alternarModoLibras(true);
         renderizarLibras();
       }
       carregarNotasSalvas();
@@ -1366,8 +1377,14 @@ const htmlTemplate = `<!DOCTYPE html>
 
     async function aprofundarParagrafo(perguntaOriginal, textoMateria, tipoApoio, targetTextareaId, btnElement) {
       const isCrianca = obterModoPerfil() === 'crianca';
+      const isLibras = obterModoLibras() || tipoApoio === 'libras';
       let promptApoio = "";
-      if (isCrianca) {
+      if (isLibras) {
+        const focoResumo = tipoApoio === 'aplicacao'
+          ? 'focando na aplicação prática no dia a dia'
+          : (tipoApoio === 'simples' ? 'de forma bem curta e direta' : 'resumindo o ponto principal');
+        promptApoio = 'Resuma a resposta para a pergunta: "' + perguntaOriginal + '" (' + focoResumo + ') em LIBRAS no modo GLOSAS para comentário na reunião. Entregue: 1) GLOSAS em MAIÚSCULAS (ordem visual direta, sem artigos/preposições, curta para 20-30s); 2) MNM (expressão facial rápida); 3) Resumo de 1 frase em português.';
+      } else if (isCrianca) {
         if (tipoApoio === 'aplicacao') {
           promptApoio = 'Como uma criança pode colocar este ponto em prática na escola, com os pais ou com os amigos? Dê uma resposta bem simples e carinhosa de apenas 1 ou 2 frases curtas.';
         } else if (tipoApoio === 'simples') {
@@ -1380,14 +1397,12 @@ const htmlTemplate = `<!DOCTYPE html>
           promptApoio = 'Com base nesta matéria, elabore um comentário prático e objetivo de 30 a 45 segundos sobre COMO APLICAR ESTE ENSINAMENTO NO DIA A DIA (família, trabalho ou congregação).';
         } else if (tipoApoio === 'simples') {
           promptApoio = 'Responda à pergunta: "' + perguntaOriginal + '" de forma muito simples, direta e calorosa, para um comentário de até 25 a 30 segundos.';
-        } else if (tipoApoio === 'libras') {
-          promptApoio = 'Estruture a resposta para a pergunta: "' + perguntaOriginal + '" na gramática visual de LIBRAS (Língua Brasileira de Sinais). Forneça o roteiro em GLOSAS em letras MAIÚSCULAS, as EXPRESSÕES FACIAIS / CORPORAIS (MNM) e a tradução equivalente em português.';
         } else {
           promptApoio = perguntaOriginal;
         }
       }
 
-      const tipoChamada = tipoApoio === 'libras' ? 'libras' : (isCrianca ? 'crianca' : 'comentario');
+      const tipoChamada = isLibras ? 'libras' : (isCrianca ? 'crianca' : 'comentario');
       await responderComIA(promptApoio, textoMateria, targetTextareaId, btnElement, tipoChamada);
     }
 
@@ -1506,19 +1521,22 @@ const htmlTemplate = `<!DOCTYPE html>
     // CHAMADA HÍBRIDA AO GOOGLE GEMINI (Vercel API -> Direct Client -> Fallback)
     async function chamarGeminiIA({ question, prompt, context, tipo = "comentario" }) {
       const modoPerfil = obterModoPerfil();
+      const modoLibras = obterModoLibras();
+      const textoQ = (question || prompt || '').toLowerCase();
       const isCrianca = modoPerfil === 'crianca' || tipo === 'crianca';
-      const isDiscurso = !isCrianca && (tipo === 'discurso' || (question || prompt || '').toLowerCase().includes('discurso') || (question || prompt || '').toLowerCase().includes('esboço'));
-      const isJoias = !isCrianca && (tipo === 'joias' || (question || prompt || '').toLowerCase().includes('joias espirituais') || (question || prompt || '').toLowerCase().includes('relação com jeová'));
-      const isLivro = !isCrianca && (tipo === 'livro' || (question || prompt || '').toLowerCase().includes('estudo bíblico') || (context || '').toLowerCase().includes('livro:'));
-      const isRevisao = !isCrianca && (tipo === 'revisao' || (question || prompt || '').toLowerCase().includes('recapitulação') || (question || prompt || '').toLowerCase().includes('revisão') || (question || prompt || '').toLowerCase().includes('como responderia') || (question || prompt || '').toLowerCase().includes('o que você aprendeu com'));
-      const tipoEnvio = isCrianca ? 'crianca' : (isDiscurso ? 'discurso' : (isJoias ? 'joias' : (isLivro ? 'livro' : (isRevisao ? 'revisao' : 'comentario'))));
+      const isLibras = modoLibras || tipo === 'libras' || textoQ.includes('libras') || textoQ.includes('glosa');
+      const isDiscurso = !isCrianca && !isLibras && (tipo === 'discurso' || textoQ.includes('discurso') || textoQ.includes('esboço'));
+      const isJoias = !isCrianca && !isLibras && (tipo === 'joias' || textoQ.includes('joias espirituais') || textoQ.includes('relação com jeová'));
+      const isLivro = !isCrianca && !isLibras && (tipo === 'livro' || textoQ.includes('estudo bíblico') || (context || '').toLowerCase().includes('livro:'));
+      const isRevisao = !isCrianca && !isLibras && (tipo === 'revisao' || textoQ.includes('recapitulação') || textoQ.includes('revisão') || textoQ.includes('como responderia') || textoQ.includes('o que você aprendeu com'));
+      const tipoEnvio = isLibras ? 'libras' : (isCrianca ? 'crianca' : (isDiscurso ? 'discurso' : (isJoias ? 'joias' : (isLivro ? 'livro' : (isRevisao ? 'revisao' : 'comentario')))));
 
       // 1. Tenta API do Vercel (/api/gemini)
       try {
         const res = await fetch('/api/gemini', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question, prompt, context, tipo: tipoEnvio, perfilModo: modoPerfil })
+          body: JSON.stringify({ question, prompt, context, tipo: tipoEnvio, perfilModo: modoPerfil, librasModo: modoLibras })
         });
         if (res.ok) {
           const data = await res.json();
@@ -1532,7 +1550,12 @@ const htmlTemplate = `<!DOCTYPE html>
         let systemPrompt = "";
         let instr = "";
 
-        if (isCrianca) {
+        if (isLibras) {
+          systemPrompt = isCrianca
+            ? "Você é um instrutor fluente em LIBRAS ajudando uma CRIANÇA das Testemunhas de Jeová com base na fonte oficial https://www.jw.org/bzs/. Resuma o comentário em 1 ou 2 frases curtíssimas em GLOSAS (letras MAIÚSCULAS, sem artigos/preposições), 1 dica simples de expressão facial (MNM) e 1 frase curta em português. Nunca faça rascunhos em inglês."
+            : "Você é um instrutor fluente em LIBRAS das Testemunhas de Jeová usando como referência oficial o site https://www.jw.org/bzs/. Seu objetivo é RESUMIR a resposta para o comentário da reunião diretamente no modo GLOSAS (20 a 35s). Entregue: 1) 🤟 GLOSAS (RESUMO): 2 a 3 linhas curtas em MAIÚSCULAS na ordem visual (Tópico-Comentário), usando // para pausas, sem artigos ou preposições; 2) 😊 MNM: 1 linha curta com expressão facial/corporal; 3) 📝 RESUMO EM PORTUGUÊS: 1 frase curta. Nunca faça textos longos nem rascunhos em inglês.";
+          instr = "Resuma a resposta para o comentário da reunião no modo GLOSAS (MAIÚSCULAS) seguindo a referência oficial jw.org/bzs, com MNM rápido e 1 frase de resumo em português.";
+        } else if (isCrianca) {
           systemPrompt = "Você é um assistente amoroso que ajuda uma CRIANÇA das Testemunhas de Jeová (entre 6 e 11 anos) a preparar seu comentário para a reunião congregacional. Seu objetivo é formular uma resposta SUPER SIMPLES, CURTA e FÁCIL (apenas 1 ou 2 frases curtas, no máximo 15 a 20 segundos) em português do Brasil, para a criança ler ou falar no microfone. Diretrizes estritas: Máximo de 1 a 2 frases curtas (cerca de 15 a 30 palavras no total). Use vocabulário simples, claro e carinhoso (ex: 'Jeová é nosso amigo', 'Jeová cuida da gente', 'Devemos obedecer aos pais', 'Podemos ajudar os amigos'). Nunca use termos difíceis. Comece direto como uma criança falando (ex: 'Eu aprendi que...', 'Nós podemos...', 'Isso mostra que Jeová...'). Nunca faça rascunhos em inglês nem prefixos como '*Attempt*'.";
           instr = "Formule um comentário infantil super simples e curto de 1 a 2 frases para a criança responder no microfone.";
         } else if (isDiscurso) {
@@ -1611,8 +1634,9 @@ const htmlTemplate = `<!DOCTYPE html>
     async function responderComIA(pergunta, textoMateria = "", targetTextareaId = "", btnElement = null, tipo = "comentario") {
       dispensarDicaAssistente();
       const modoPerfil = obterModoPerfil();
+      const modoLibras = obterModoLibras();
       const isCrianca = modoPerfil === 'crianca' || tipo === 'crianca';
-      const isLibras = tipo === 'libras' || (pergunta || '').toLowerCase().includes('libras') || (pergunta || '').toLowerCase().includes('glosa');
+      const isLibras = modoLibras || tipo === 'libras' || (pergunta || '').toLowerCase().includes('libras') || (pergunta || '').toLowerCase().includes('glosa');
       const isDiscurso = !isCrianca && !isLibras && (tipo === 'discurso' || (pergunta || '').toLowerCase().includes('discurso') || (pergunta || '').toLowerCase().includes('esboço'));
       const isJoias = !isCrianca && !isLibras && (tipo === 'joias' || (pergunta || '').toLowerCase().includes('joias espirituais') || (pergunta || '').toLowerCase().includes('relação com jeová'));
       const isLivro = !isCrianca && !isLibras && (tipo === 'livro' || (pergunta || '').toLowerCase().includes('estudo bíblico') || (textoMateria || '').toLowerCase().includes('livro:'));
@@ -1633,7 +1657,7 @@ const htmlTemplate = `<!DOCTYPE html>
         area = document.getElementById(targetTextareaId);
         if (area && !area.value.trim()) {
           area.placeholder = isLibras
-            ? "✦ O Gemini está estruturando seu comentário na gramática de Libras (Glosas e Expressões)..."
+            ? "🤟 O Gemini está resumindo seu comentário em GLOSAS de Libras..."
             : (isCrianca
                 ? "✦ O Gemini está preparando uma resposta bem curtinha e fácil para você comentar..."
                 : (isDiscurso
@@ -1653,7 +1677,9 @@ const htmlTemplate = `<!DOCTYPE html>
         : \`Semana \${semanaAtiva} (\${modoAtual === 'meio_semana' ? 'Vida e Ministério' : 'A Sentinela'})\`;
 
       const respostaIA = await chamarGeminiIA({ question: pergunta, context: contexto, tipo: tipoChamada });
-      const fallbackMsg = isCrianca
+      const fallbackMsg = isLibras
+        ? "🤟 GLOSA (RESUMO): JEOVÁ AMOR GRANDE // NÓS APRENDER, OBEDECER, CORAÇÃO ALEGRE!\\n😊 MNM: Expressão afirmativa, sorriso suave, acenar cabeça.\\n📝 Resumo: Jeová nos ama muito e ficamos alegres ao obedecer a Ele."
+        : (isCrianca
         ? "Aprendi que Jeová é muito bondoso e sempre nos ajuda. Quando somos obedientes e amorosos com nossos pais e amigos, deixamos Jeová muito alegre!"
         : (isDiscurso 
             ? "Esboço do discurso preparado com base no tema e nos textos indicados."
@@ -1663,8 +1689,8 @@ const htmlTemplate = `<!DOCTYPE html>
                     ? "Podemos comentar que o exemplo destacado neste relato nos ensina a confiar plenamente nas orientações de Jeová, mesmo em situações desafiadoras. Quando mostramos verdadeira coragem e obedecemos de coração, Jeová sempre nos sustenta."
                     : (isRevisao
                         ? "Podemos responder recapitulando que a principal lição deste estudo é confiar plenamente em Jeová e colocar em prática os princípios bíblicos com amor e humildade no dia a dia."
-                        : "Podemos comentar que agir com base no amor e no perdão cristão mantém a união da congregação."))));
-      const respostaFinal = respostaIA || textoMateria || fallbackMsg;
+                        : "Podemos comentar que agir com base no amor e no perdão cristão mantém a união da congregação.")))));
+      const respostaFinal = respostaIA || (isLibras ? fallbackMsg : (textoMateria || fallbackMsg));
 
       // Restaura o botão
       if (btnElement) {
@@ -1763,6 +1789,7 @@ const htmlTemplate = `<!DOCTYPE html>
     function inicializarPerfilUsuario() {
       atualizarUIAuth();
       atualizarUIModoPerfil();
+      atualizarUIModoLibras();
     }
 
     function atualizarUIAuth() {
@@ -2077,6 +2104,46 @@ const htmlTemplate = `<!DOCTYPE html>
       await carregarNotasSalvas();
     }
 
+    function obterModoLibras() {
+      try {
+        return localStorage.getItem('jw_modo_libras') === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function atualizarUIModoLibras() {
+      const ativo = obterModoLibras();
+      const banner = document.getElementById('banner-modo-libras');
+      const badgeTab = document.getElementById('badge-tab-libras-ativo');
+      const btnToggleHub = document.getElementById('btn-toggle-modo-libras');
+
+      if (banner) {
+        if (ativo) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+      }
+      if (badgeTab) {
+        if (ativo) badgeTab.classList.remove('hidden');
+        else badgeTab.classList.add('hidden');
+      }
+      if (btnToggleHub) {
+        if (ativo) {
+          btnToggleHub.innerHTML = '✅ Modo Glosas ATIVO';
+          btnToggleHub.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer';
+        } else {
+          btnToggleHub.innerHTML = '🔓 Ativar Modo Glosas';
+          btnToggleHub.className = 'px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold transition shadow-xs cursor-pointer';
+        }
+      }
+    }
+
+    function alternarModoLibras(ativo) {
+      try {
+        localStorage.setItem('jw_modo_libras', ativo ? '1' : '0');
+      } catch (e) {}
+      atualizarUIModoLibras();
+    }
+
     function abrirModalPerfil() {
       const perfil = obterPerfilAtivo();
       const txtNome = document.getElementById('txt-perfil-display-nome');
@@ -2239,6 +2306,55 @@ const htmlTemplate = `<!DOCTYPE html>
             <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs shrink-0 self-start sm:self-auto" title="Assistir aos vídeos oficiais da reunião em Libras no site jw.org">
               <span>▶️</span> Assistir no JW.ORG (bzs)
             </a>
+          </div>
+        </div>
+      \`;
+
+      // 0. MODO PREPARAÇÃO DA REUNIÃO EM LIBRAS (GLOSAS)
+      html += \`
+        <div class="rounded-2xl border-2 border-emerald-500/40 bg-emerald-50/70 p-4 sm:p-5 mb-6 shadow-2xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-200/70 px-2 py-0.5 rounded-md">
+                  Preparação Completa da Reunião
+                </span>
+                <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-emerald-700 underline hover:text-emerald-900">
+                  Fonte Oficial: jw.org/bzs ↗
+                </a>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-[#212529] mt-1">
+                Modo Preparação em Libras (Glosas Resumidas)
+              </h3>
+              <p class="text-xs text-[#495057] mt-0.5">
+                Com este modo ativado, <strong>todas as respostas geradas</strong> nas abas <em>Vida e Ministério</em> e <em>A Sentinela</em> são resumidas automaticamente em <strong>GLOSAS</strong> para o seu comentário.
+              </p>
+            </div>
+            <button id="btn-toggle-modo-libras" onclick="alternarModoLibras(!obterModoLibras())" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer shrink-0 self-start sm:self-auto">
+              ✅ Modo Glosas ATIVO
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button onclick="alternarModoLibras(true); alternarModoReuniao('meio_semana')" class="p-3 rounded-xl bg-white border border-emerald-300 hover:border-emerald-600 hover:bg-emerald-50 text-left transition flex items-center justify-between gap-2 shadow-3xs cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">📖</span>
+                <div>
+                  <span class="text-xs font-bold text-[#212529] block">Preparar Vida e Ministério em Glosas</span>
+                  <span class="text-[10px] text-[#6c757d]">Joias, Livro Coragem e partes em Libras</span>
+                </div>
+              </div>
+              <span class="text-emerald-700 font-bold text-sm">→</span>
+            </button>
+            <button onclick="alternarModoLibras(true); alternarModoReuniao('sentinela')" class="p-3 rounded-xl bg-white border border-emerald-300 hover:border-emerald-600 hover:bg-emerald-50 text-left transition flex items-center justify-between gap-2 shadow-3xs cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">📘</span>
+                <div>
+                  <span class="text-xs font-bold text-[#212529] block">Preparar A Sentinela em Glosas</span>
+                  <span class="text-[10px] text-[#6c757d]">Todos os parágrafos e revisão em Libras</span>
+                </div>
+              </div>
+              <span class="text-emerald-700 font-bold text-sm">→</span>
+            </button>
           </div>
         </div>
       \`;
@@ -2535,6 +2651,7 @@ const htmlTemplate = `<!DOCTYPE html>
       \`;
 
       leitor.innerHTML = html;
+      atualizarUIModoLibras();
     }
 
     // Prepara a pergunta no input principal de Libras
@@ -2575,12 +2692,11 @@ const htmlTemplate = `<!DOCTYPE html>
       if (modoSub === 'glosas_only') {
         promptIA = \`Para a pergunta: "\${pergunta}", forneça EXCLUSIVAMENTE a sequência direta de GLOSAS em letras MAIÚSCULAS na gramática de Libras (sem preposições orais), com a tradução equivalente em português abaixo.\`;
       } else {
-        promptIA = \`Estruture um comentário para a reunião congregacional das Testemunhas de Jeová baseado na pergunta: "\${pergunta}".\\n\\n\` +
-          \`Estrutura obrigatória:\\n\` +
-          \`1. 🤟 ROTEIRO EM LIBRAS (GLOSA): Em letras MAIÚSCULAS, sem artigos ou preposições, usando ordem visual (Tópico-Comentário).\\n\` +
-          \`2. 😊 EXPRESSÕES FACIAIS & CORPORAIS (MNM): Dicas de sobrancelhas, olhar, postura e direção do sinal.\\n\` +
-          \`3. 📝 TRADUÇÃO EQUIVALENTE EM PORTUGUÊS: Comentário objetivo e caloroso (30 a 45s).\\n\\n\` +
-          \`Entregue em formato limpo pronto para estudo e memorização.\`;
+        promptIA = \`Resuma a resposta para o comentário da reunião congregacional baseado na pergunta: "\${pergunta}" diretamente no modo GLOSAS.\\n\\n\` +
+          \`Estrutura obrigatória (curta e resumida para 20-35s):\\n\` +
+          \`1. 🤟 GLOSAS (RESUMO DO COMENTÁRIO): 2 a 3 linhas em MAIÚSCULAS, sem artigos ou preposições, na ordem visual (Tópico-Comentário).\\n\` +
+          \`2. 😊 MNM (EXPRESSÃO): 1 linha rápida com expressão facial e direção.\\n\` +
+          \`3. 📝 RESUMO EM PORTUGUÊS: 1 frase curta para conferência.\`;
       }
 
       await responderComIA(promptIA, contexto, targetId, btn, 'libras');
