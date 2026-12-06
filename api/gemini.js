@@ -18,11 +18,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido. Use POST.' });
   }
 
-  const { prompt, context, question, tipo, perfilModo, librasModo } = req.body || {};
-  const isCrianca = perfilModo === 'crianca' || tipo === 'crianca';
+  const { prompt, context, question, tipo, perfilModo } = req.body || {};
   const apiKey = process.env.GEMINI_API_KEY;
   const textoQuery = (question || prompt || '').toLowerCase();
-  const isLibras = Boolean(librasModo) || tipo === 'libras' || textoQuery.includes('libras') || textoQuery.includes('sinais') || textoQuery.includes('glosa');
+  const isLibras = perfilModo === 'libras' || tipo === 'libras';
+  const isCrianca = !isLibras && (perfilModo === 'crianca' || tipo === 'crianca');
   const isDiscurso = !isLibras && (tipo === 'discurso' || textoQuery.includes('discurso') || textoQuery.includes('esboço'));
   const isJoias = !isLibras && (tipo === 'joias' || textoQuery.includes('joias espirituais') || textoQuery.includes('relação com jeová') || textoQuery.includes('leitura da bíblia desta semana'));
   const isLivro = !isLibras && (tipo === 'livro' || textoQuery.includes('estudo bíblico de congregação') || textoQuery.includes('livro coragem') || textoQuery.includes('livro de estudo') || (context || '').toLowerCase().includes('livro:'));

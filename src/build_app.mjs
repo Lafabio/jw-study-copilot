@@ -79,13 +79,16 @@ const htmlTemplate = `<!DOCTYPE html>
       <!-- Lado Direito: Ações (Seletor Perfil Adulto/Criança & Conta & Salvar & Configurações) -->
       <div class="flex items-center space-x-1.5 sm:space-x-2">
         
-        <!-- Seletor Rápido: 👤 Adulto | 🧒 Criança -->
+        <!-- Seletor Rápido: 👤 Adulto | 🧒 Criança | 🤟 Libras -->
         <div id="seletor-modo-perfil" class="flex items-center bg-black/25 p-0.5 rounded-lg border border-white/15 text-xs font-semibold shadow-xs">
-          <button id="btn-perfil-adulto" onclick="alternarPerfilEstudo('adulto')" title="Perfil Adulto (Respostas completas de 30-45s)" class="px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 bg-white text-[#4a3b69] shadow-xs">
+          <button id="btn-perfil-adulto" onclick="alternarPerfilEstudo('adulto')" title="Perfil Adulto (Respostas completas de 30-45s)" class="px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 bg-white text-[#4a3b69] shadow-xs cursor-pointer">
             <span>👤</span> <span class="hidden sm:inline">Adulto</span>
           </button>
-          <button id="btn-perfil-crianca" onclick="alternarPerfilEstudo('crianca')" title="Perfil Criança (Respostas curtas e simples de 15-20s)" class="px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 text-white/80 hover:text-white">
+          <button id="btn-perfil-crianca" onclick="alternarPerfilEstudo('crianca')" title="Perfil Criança (Respostas curtas e simples de 15-20s)" class="px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 text-white/80 hover:text-white cursor-pointer">
             <span>🧒</span> <span class="hidden sm:inline">Criança</span>
+          </button>
+          <button id="btn-perfil-libras" onclick="alternarPerfilEstudo('libras')" title="Modo Libras (Respostas resumidas em Glosas com base em jw.org/bzs)" class="px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 text-white/80 hover:text-white cursor-pointer">
+            <span>🤟</span> <span class="hidden sm:inline">Libras</span>
           </button>
         </div>
 
@@ -109,17 +112,13 @@ const htmlTemplate = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- Sub-Barra: Abas Oficiais das Reuniões (VIDA E MINISTÉRIO | A SENTINELA | 🤟 LIBRAS) -->
-    <div class="flex border-t border-white/15 px-2 bg-[#3f315a] overflow-x-auto">
-      <button onclick="alternarModoReuniao('meio_semana')" id="tab-meio-semana" class="flex-1 py-2.5 text-[11px] sm:text-xs font-bold text-center border-b-2 border-white text-white transition whitespace-nowrap px-1.5">
+    <!-- Sub-Barra: Abas Oficiais das Reuniões (VIDA E MINISTÉRIO | A SENTINELA) -->
+    <div class="flex border-t border-white/15 px-2 bg-[#3f315a]">
+      <button onclick="alternarModoReuniao('meio_semana')" id="tab-meio-semana" class="flex-1 py-2.5 text-xs font-bold text-center border-b-2 border-white text-white transition whitespace-nowrap px-2 cursor-pointer">
         VIDA E MINISTÉRIO
       </button>
-      <button onclick="alternarModoReuniao('sentinela')" id="tab-sentinela" class="flex-1 py-2.5 text-[11px] sm:text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-1.5">
+      <button onclick="alternarModoReuniao('sentinela')" id="tab-sentinela" class="flex-1 py-2.5 text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-2 cursor-pointer">
         A SENTINELA
-      </button>
-      <button onclick="alternarModoReuniao('libras')" id="tab-libras" class="flex-1 py-2.5 text-[11px] sm:text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-1.5 flex items-center justify-center gap-1">
-        <span>🤟</span> LIBRAS
-        <span id="badge-tab-libras-ativo" class="hidden text-[9px] bg-emerald-400 text-emerald-950 px-1.5 py-0.2 rounded-full font-extrabold">ON</span>
       </button>
     </div>
   </header>
@@ -130,16 +129,16 @@ const htmlTemplate = `<!DOCTYPE html>
       <span class="text-base">🧒🎈</span>
       <span><strong>Perfil Criança Ativo:</strong> As respostas da IA serão bem curtinhas (1 a 2 frases), simples e fáceis de falar no microfone!</span>
     </div>
-    <button onclick="alternarPerfilEstudo('adulto')" class="text-[11px] underline hover:text-amber-950 font-bold shrink-0 ml-2">Voltar para Adulto</button>
+    <button onclick="alternarPerfilEstudo('adulto')" class="text-[11px] underline hover:text-amber-950 font-bold shrink-0 ml-2 cursor-pointer">Voltar para Adulto</button>
   </div>
 
-  <!-- Banner Informativo do Modo Preparação em Libras Ativo -->
+  <!-- Banner Informativo do Modo Libras Ativo -->
   <div id="banner-modo-libras" class="hidden bg-emerald-100 border-b border-emerald-300 px-4 py-2 flex items-center justify-between text-xs text-emerald-950 font-semibold shadow-2xs gap-2">
     <div class="flex items-center gap-2 flex-wrap">
       <span class="text-base">🤟</span>
-      <span><strong>Modo Preparação em Libras (Glosas) Ativo:</strong> Respostas resumidas em <strong>GLOSAS</strong> • Fonte oficial: <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-800 hover:text-emerald-950">jw.org/bzs</a></span>
+      <span><strong>Modo Libras (Glosas) Ativo:</strong> Estude <em>Vida e Ministério</em> e <em>A Sentinela</em> em <strong>GLOSAS</strong> • Fonte oficial: <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-800 hover:text-emerald-950">jw.org/bzs ↗</a></span>
     </div>
-    <button onclick="alternarModoLibras(false)" class="text-[11px] underline hover:text-emerald-900 font-bold shrink-0 ml-2 cursor-pointer">Desativar Libras</button>
+    <button onclick="alternarPerfilEstudo('adulto')" class="text-[11px] underline hover:text-emerald-900 font-bold shrink-0 ml-2 cursor-pointer">Voltar para Adulto</button>
   </div>
 
     <!-- Barra de Navegação de Semanas & Salto Rápido de Conteúdo -->
@@ -340,18 +339,24 @@ const htmlTemplate = `<!DOCTYPE html>
             </span>
             <span id="badge-perfil-modal" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-[#4a3b69]">Adulto</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="alternarPerfilEstudo('adulto')" id="card-sel-adulto" class="p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#4a3b69] bg-purple-50 ring-2 ring-purple-400">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="alternarPerfilEstudo('adulto')" id="card-sel-adulto" class="p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#4a3b69] bg-purple-50 ring-2 ring-purple-400 cursor-pointer">
               <div class="flex items-center gap-1.5 font-bold text-[#212529]">
                 <span>👤</span> Adulto
               </div>
               <p class="text-[10px] text-[#6c757d] leading-tight">Respostas completas (30-45s) com raciocínio aprofundado.</p>
             </button>
-            <button type="button" onclick="alternarPerfilEstudo('crianca')" id="card-sel-crianca" class="p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#dee2e6] bg-white">
+            <button type="button" onclick="alternarPerfilEstudo('crianca')" id="card-sel-crianca" class="p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#dee2e6] bg-white cursor-pointer">
               <div class="flex items-center gap-1.5 font-bold text-[#212529]">
                 <span>🧒</span> Criança
               </div>
               <p class="text-[10px] text-[#6c757d] leading-tight">Respostas bem curtinhas (1-2 frases) e palavras simples.</p>
+            </button>
+            <button type="button" onclick="alternarPerfilEstudo('libras')" id="card-sel-libras" class="p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#dee2e6] bg-white cursor-pointer">
+              <div class="flex items-center gap-1.5 font-bold text-[#212529]">
+                <span>🤟</span> Libras
+              </div>
+              <p class="text-[10px] text-[#6c757d] leading-tight">Estudo em GLOSAS resumidas com base em jw.org/bzs.</p>
             </button>
           </div>
         </div>
@@ -587,8 +592,6 @@ const htmlTemplate = `<!DOCTYPE html>
             renderizarMeioSemana();
           } else if (modoAtual === 'sentinela') {
             renderizarSentinela();
-          } else if (modoAtual === 'libras') {
-            renderizarLibras();
           }
         }
       } catch (e) {
@@ -648,8 +651,6 @@ const htmlTemplate = `<!DOCTYPE html>
         renderizarMeioSemana();
       } else if (modoAtual === 'sentinela') {
         renderizarSentinela();
-      } else if (modoAtual === 'libras') {
-        renderizarLibras();
       }
       carregarNotasSalvas();
       rolarParaTopo(true);
@@ -665,25 +666,20 @@ const htmlTemplate = `<!DOCTYPE html>
     }
 
     function alternarModoReuniao(modo) {
-      modoAtual = modo;
+      modoAtual = modo === 'sentinela' ? 'sentinela' : 'meio_semana';
       const tabMeio = document.getElementById('tab-meio-semana');
       const tabSent = document.getElementById('tab-sentinela');
-      const tabLibras = document.getElementById('tab-libras');
 
-      const baseClass = "flex-1 py-2.5 text-[11px] sm:text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-1.5";
-      const activeClass = "flex-1 py-2.5 text-[11px] sm:text-xs font-bold text-center border-b-2 border-white text-white transition whitespace-nowrap px-1.5";
+      const baseClass = "flex-1 py-2.5 text-xs font-bold text-center border-b-2 border-transparent text-white/70 hover:text-white transition whitespace-nowrap px-2 cursor-pointer";
+      const activeClass = "flex-1 py-2.5 text-xs font-bold text-center border-b-2 border-white text-white transition whitespace-nowrap px-2 cursor-pointer";
 
-      if (tabMeio) tabMeio.className = modo === 'meio_semana' ? activeClass : baseClass;
-      if (tabSent) tabSent.className = modo === 'sentinela' ? activeClass : baseClass;
-      if (tabLibras) tabLibras.className = (modo === 'libras' ? activeClass : baseClass) + " flex items-center justify-center gap-1";
+      if (tabMeio) tabMeio.className = modoAtual === 'meio_semana' ? activeClass : baseClass;
+      if (tabSent) tabSent.className = modoAtual === 'sentinela' ? activeClass : baseClass;
 
-      if (modo === 'meio_semana') {
+      if (modoAtual === 'meio_semana') {
         renderizarMeioSemana();
-      } else if (modo === 'sentinela') {
+      } else {
         renderizarSentinela();
-      } else if (modo === 'libras') {
-        alternarModoLibras(true);
-        renderizarLibras();
       }
       carregarNotasSalvas();
       fecharPaineisMobile();
@@ -792,9 +788,6 @@ const htmlTemplate = `<!DOCTYPE html>
                   <button onclick="prepararSecaoDiscurso('conclusao', '\${p.titulo.replace(/'/g, "\\\\'")}', '\${(p.texto || '').replace(/'/g, "\\\\'").replace(/"/g, '&quot;').replace(/\\n/g, ' ')}', 'nota-parte-1', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs" title="Conclusão motivadora com apelo">
                     🏁 Conclusão motivadora
                   </button>
-                  <button onclick="aprofundarParagrafo('Como explicar a ideia principal de \\\${p.titulo.replace(/'/g, \\\"\\\\\\\\'\\\")} em Libras com Glosas?', '\\\${(p.texto || '').replace(/'/g, \\\"\\\\\\\\'\\\").replace(/\\\"/g, '&quot;').replace(/\\\\n/g, ' ')}', 'libras', 'nota-parte-1', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[11px] font-medium shadow-3xs" title="Orientar ideias em Libras com Glosas">
-                    🤟 Libras (Glosas)
-                  </button>
                   <button onclick="toggleDuvidaInline('parte-1')" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs">
                     💬 Perguntar ao Gemini
                   </button>
@@ -899,9 +892,6 @@ const htmlTemplate = `<!DOCTYPE html>
                           <button onclick="aprofundarParagrafo('\${qTexto.replace(/'/g, "\\\\'")}', '\${contextoMateria.replace(/'/g, "\\\\'").replace(/"/g, '&quot;').replace(/\\n/g, ' ')}', 'simples', 'nota-livro-\${p.id}-\${qIdx}', this)" class="px-2 py-0.5 rounded-full bg-white border border-[#dee2e6] hover:border-[#9e2a2b] text-[#495057] hover:text-[#9e2a2b] transition text-[10px] font-medium shadow-3xs" title="Resposta direta em 30 segundos">
                             ⚡ Resposta simples (30s)
                           </button>
-                          <button onclick="aprofundarParagrafo('\\\${qTexto.replace(/'/g, \\\"\\\\\\\\'\\\")}', '\\\${contextoMateria.replace(/'/g, \\\"\\\\\\\\'\\\").replace(/\\\"/g, '&quot;').replace(/\\\\n/g, ' ')}', 'libras', 'nota-livro-\\\${p.id}-\\\${qIdx}', this)" class="px-2 py-0.5 rounded-full bg-white border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[10px] font-medium shadow-3xs" title="Orientar resposta em Libras com Glosas">
-                            🤟 Libras (Glosas)
-                          </button>
                           <button onclick="toggleDuvidaInline('livro-\${p.id}-\${qIdx}')" class="px-2 py-0.5 rounded-full bg-white border border-[#dee2e6] hover:border-[#9e2a2b] text-[#495057] hover:text-[#9e2a2b] transition text-[10px] font-medium shadow-3xs" title="Fazer uma pergunta específica ao Gemini sobre este ponto">
                             💬 Perguntar ao Gemini
                           </button>
@@ -962,9 +952,6 @@ const htmlTemplate = `<!DOCTYPE html>
                           <button onclick="prepararSecaoJoias('aplicacao', '\${dados.tema.replace(/'/g, "\\\\'")}', 'nota-pergunta-\${p.id}-\${idx}', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#c57e00] text-[#495057] hover:text-[#c57e00] transition text-[11px] font-medium shadow-3xs" title="Como aplicar os versículos para melhorar nossa amizade com Jeová">
                             🌱 Amizade com Deus
                           </button>
-                          <button onclick="gerarOrientacaoLibras(this, 'Identifique uma joia espiritual da leitura bíblica desta semana (\\\${dados.tema}) para fortalecer a amizade com Jeová e formule em Libras com Glosas e expressão facial.', 'nota-pergunta-\\\${p.id}-\\\${idx}')" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[11px] font-medium shadow-3xs" title="Joia em Libras com Glosas">
-                            🤟 Libras (Glosas)
-                          </button>
                           <button onclick="toggleDuvidaInline('pergunta-\${p.id}-\${idx}')" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#c57e00] text-[#495057] hover:text-[#c57e00] transition text-[11px] font-medium shadow-3xs" title="Pesquisar um versículo específico destes capítulos">
                             💬 Outro versículo da semana
                           </button>
@@ -1005,9 +992,6 @@ const htmlTemplate = `<!DOCTYPE html>
                         <button onclick="aprofundarParagrafo('\${q.replace(/'/g, "\\\\'")}', '\${(p.texto || '').replace(/'/g, "\\\\'").replace(/"/g, '&quot;').replace(/\\n/g, ' ')}', 'simples', 'nota-pergunta-\${p.id}-\${idx}', this)" class="px-2 py-0.5 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[10px] font-medium shadow-3xs">
                           ⚡ Simples (30s)
                         </button>
-                        <button onclick="aprofundarParagrafo('\\\${q.replace(/'/g, \\\"\\\\\\\\'\\\")}', '\\\${(p.texto || '').replace(/'/g, \\\"\\\\\\\\'\\\").replace(/\\\"/g, '&quot;').replace(/\\\\n/g, ' ')}', 'libras', 'nota-pergunta-\\\${p.id}-\\\${idx}', this)" class="px-2 py-0.5 rounded-full bg-white border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[10px] font-medium shadow-3xs" title="Orientar resposta em Libras com Glosas">
-                          🤟 Libras (Glosas)
-                        </button>
                       </div>
                       <div class="flex items-center justify-between mb-1 text-[11px] text-[#6c757d]">
                         <span class="font-bold">📝 Meu Comentário:</span>
@@ -1029,9 +1013,6 @@ const htmlTemplate = `<!DOCTYPE html>
                   </button>
                   <button onclick="aprofundarParagrafo('Ideias práticas para \${p.titulo.replace(/'/g, "\\\\'")}', '\${(p.texto || '').replace(/'/g, "\\\\'").replace(/"/g, '&quot;').replace(/\\n/g, ' ')}', 'aplicacao', 'nota-parte-\${p.id}', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs">
                     🌱 Dicas práticas
-                  </button>
-                  <button onclick="aprofundarParagrafo('Como apresentar os pontos principais de \\\${p.titulo.replace(/'/g, \\\"\\\\\\\\'\\\")} em Libras com Glosas?', '\\\${(p.texto || '').replace(/'/g, \\\"\\\\\\\\'\\\").replace(/\\\"/g, '&quot;').replace(/\\\\n/g, ' ')}', 'libras', 'nota-parte-\\\${p.id}', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[11px] font-medium shadow-3xs" title="Orientar em Libras com Glosas">
-                    🤟 Libras (Glosas)
                   </button>
                   <button onclick="toggleDuvidaInline('parte-\${p.id}')" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs">
                     💬 Perguntar ao Gemini
@@ -1173,9 +1154,6 @@ const htmlTemplate = `<!DOCTYPE html>
                 <button onclick="aprofundarParagrafo('\${p.pergunta.replace(/'/g, "\\\\'")}', '\${(p.texto || '').replace(/'/g, "\\\\'").replace(/"/g, '&quot;').replace(/\\n/g, ' ')}', 'simples', 'nota-sentinela-\${p.num}', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs" title="Resposta direta em até 30 segundos">
                   ⚡ Simples (30s)
                 </button>
-                <button onclick="aprofundarParagrafo('\${p.pergunta.replace(/'/g, "\\\\'")}', '\${(p.texto || '').replace(/'/g, "\\\\'").replace(/"/g, '&quot;').replace(/\\n/g, ' ')}', 'libras', 'nota-sentinela-\${p.num}', this)" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[11px] font-medium shadow-3xs" title="Orientar resposta na gramática de Libras (Glosas)">
-                  🤟 Libras
-                </button>
                 <button onclick="toggleDuvidaInline('sentinela-\${p.num}')" class="px-2.5 py-1 rounded-full bg-white border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs" title="Fazer uma pergunta personalizada ao Gemini sobre este parágrafo">
                   💬 Perguntar
                 </button>
@@ -1264,9 +1242,6 @@ const htmlTemplate = `<!DOCTYPE html>
                 </button>
                 <button onclick="aprofundarParagrafo('\${qEscaped}', '\${contextoArtigo}', 'simples', '\${targetId}', this)" class="px-2.5 py-1 rounded-full bg-[#f8f9fa] border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs" title="Resposta direta em até 30 segundos">
                   ⚡ Simples (30s)
-                </button>
-                <button onclick="aprofundarParagrafo('\${qEscaped}', '\${contextoArtigo}', 'libras', '\${targetId}', this)" class="px-2.5 py-1 rounded-full bg-[#f8f9fa] border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 transition text-[11px] font-medium shadow-3xs" title="Orientar resposta de recapitulação em Libras">
-                  🤟 Libras
                 </button>
                 <button onclick="toggleDuvidaInline('sentinela-revisao-\${qNum}')" class="px-2.5 py-1 rounded-full bg-[#f8f9fa] border border-[#dee2e6] hover:border-[#4a3b69] text-[#495057] hover:text-[#4a3b69] transition text-[11px] font-medium shadow-3xs" title="Fazer uma pergunta personalizada sobre esta questão">
                   💬 Perguntar
@@ -1361,12 +1336,16 @@ const htmlTemplate = `<!DOCTYPE html>
         btn.innerHTML = '⏳';
       }
 
-      const isCrianca = obterModoPerfil() === 'crianca';
-      const promptDuvida = isCrianca 
-        ? ('Dúvida de uma criança sobre este ponto: ' + pergunta + ' (Responda de forma bem simples e curta para uma criança entender e comentar)')
-        : ('Dúvida sobre o parágrafo: ' + pergunta);
+      const modoPerfil = obterModoPerfil();
+      const isLibras = modoPerfil === 'libras';
+      const isCrianca = modoPerfil === 'crianca';
+      const promptDuvida = isLibras
+        ? ('Resuma a resposta para esta dúvida em LIBRAS no modo GLOSAS (jw.org/bzs) para comentário: ' + pergunta)
+        : (isCrianca 
+            ? ('Dúvida de uma criança sobre este ponto: ' + pergunta + ' (Responda de forma bem simples e curta para uma criança entender e comentar)')
+            : ('Dúvida sobre o parágrafo: ' + pergunta));
 
-      await responderComIA(promptDuvida, textoMateria, targetTextareaId, btn, isCrianca ? 'crianca' : 'comentario');
+      await responderComIA(promptDuvida, textoMateria, targetTextareaId, btn, isLibras ? 'libras' : (isCrianca ? 'crianca' : 'comentario'));
 
       if (btn) {
         btn.disabled = false;
@@ -1376,8 +1355,9 @@ const htmlTemplate = `<!DOCTYPE html>
     }
 
     async function aprofundarParagrafo(perguntaOriginal, textoMateria, tipoApoio, targetTextareaId, btnElement) {
-      const isCrianca = obterModoPerfil() === 'crianca';
-      const isLibras = obterModoLibras() || tipoApoio === 'libras';
+      const modoPerfil = obterModoPerfil();
+      const isLibras = modoPerfil === 'libras';
+      const isCrianca = modoPerfil === 'crianca';
       let promptApoio = "";
       if (isLibras) {
         const focoResumo = tipoApoio === 'aplicacao'
@@ -1521,10 +1501,9 @@ const htmlTemplate = `<!DOCTYPE html>
     // CHAMADA HÍBRIDA AO GOOGLE GEMINI (Vercel API -> Direct Client -> Fallback)
     async function chamarGeminiIA({ question, prompt, context, tipo = "comentario" }) {
       const modoPerfil = obterModoPerfil();
-      const modoLibras = obterModoLibras();
       const textoQ = (question || prompt || '').toLowerCase();
-      const isCrianca = modoPerfil === 'crianca' || tipo === 'crianca';
-      const isLibras = modoLibras || tipo === 'libras' || textoQ.includes('libras') || textoQ.includes('glosa');
+      const isLibras = modoPerfil === 'libras' || tipo === 'libras';
+      const isCrianca = !isLibras && (modoPerfil === 'crianca' || tipo === 'crianca');
       const isDiscurso = !isCrianca && !isLibras && (tipo === 'discurso' || textoQ.includes('discurso') || textoQ.includes('esboço'));
       const isJoias = !isCrianca && !isLibras && (tipo === 'joias' || textoQ.includes('joias espirituais') || textoQ.includes('relação com jeová'));
       const isLivro = !isCrianca && !isLibras && (tipo === 'livro' || textoQ.includes('estudo bíblico') || (context || '').toLowerCase().includes('livro:'));
@@ -1536,7 +1515,7 @@ const htmlTemplate = `<!DOCTYPE html>
         const res = await fetch('/api/gemini', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question, prompt, context, tipo: tipoEnvio, perfilModo: modoPerfil, librasModo: modoLibras })
+          body: JSON.stringify({ question, prompt, context, tipo: tipoEnvio, perfilModo: modoPerfil })
         });
         if (res.ok) {
           const data = await res.json();
@@ -1634,9 +1613,8 @@ const htmlTemplate = `<!DOCTYPE html>
     async function responderComIA(pergunta, textoMateria = "", targetTextareaId = "", btnElement = null, tipo = "comentario") {
       dispensarDicaAssistente();
       const modoPerfil = obterModoPerfil();
-      const modoLibras = obterModoLibras();
-      const isCrianca = modoPerfil === 'crianca' || tipo === 'crianca';
-      const isLibras = modoLibras || tipo === 'libras' || (pergunta || '').toLowerCase().includes('libras') || (pergunta || '').toLowerCase().includes('glosa');
+      const isLibras = modoPerfil === 'libras' || tipo === 'libras';
+      const isCrianca = !isLibras && (modoPerfil === 'crianca' || tipo === 'crianca');
       const isDiscurso = !isCrianca && !isLibras && (tipo === 'discurso' || (pergunta || '').toLowerCase().includes('discurso') || (pergunta || '').toLowerCase().includes('esboço'));
       const isJoias = !isCrianca && !isLibras && (tipo === 'joias' || (pergunta || '').toLowerCase().includes('joias espirituais') || (pergunta || '').toLowerCase().includes('relação com jeová'));
       const isLivro = !isCrianca && !isLibras && (tipo === 'livro' || (pergunta || '').toLowerCase().includes('estudo bíblico') || (textoMateria || '').toLowerCase().includes('livro:'));
@@ -1789,7 +1767,6 @@ const htmlTemplate = `<!DOCTYPE html>
     function inicializarPerfilUsuario() {
       atualizarUIAuth();
       atualizarUIModoPerfil();
-      atualizarUIModoLibras();
     }
 
     function atualizarUIAuth() {
@@ -2045,47 +2022,49 @@ const htmlTemplate = `<!DOCTYPE html>
       const modo = obterModoPerfil();
       const btnAdulto = document.getElementById('btn-perfil-adulto');
       const btnCrianca = document.getElementById('btn-perfil-crianca');
+      const btnLibras = document.getElementById('btn-perfil-libras');
       const bannerCrianca = document.getElementById('banner-modo-crianca');
+      const bannerLibras = document.getElementById('banner-modo-libras');
       const badgeModal = document.getElementById('badge-perfil-modal');
       const cardAdulto = document.getElementById('card-sel-adulto');
       const cardCrianca = document.getElementById('card-sel-crianca');
+      const cardLibras = document.getElementById('card-sel-libras');
+
+      const clsBtnInativo = "px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 text-white/80 hover:text-white bg-transparent cursor-pointer";
+      const clsCardInativo = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#dee2e6] bg-white cursor-pointer";
+
+      if (btnAdulto) btnAdulto.className = clsBtnInativo;
+      if (btnCrianca) btnCrianca.className = clsBtnInativo;
+      if (btnLibras) btnLibras.className = clsBtnInativo;
+      if (cardAdulto) cardAdulto.className = clsCardInativo;
+      if (cardCrianca) cardCrianca.className = clsCardInativo;
+      if (cardLibras) cardLibras.className = clsCardInativo;
+      if (bannerCrianca) bannerCrianca.classList.add('hidden');
+      if (bannerLibras) bannerLibras.classList.add('hidden');
 
       if (modo === 'crianca') {
-        if (btnCrianca) {
-          btnCrianca.className = "px-2 py-1 rounded-md transition text-xs font-bold flex items-center gap-1 bg-amber-400 text-amber-950 shadow-xs border border-amber-500";
-        }
-        if (btnAdulto) {
-          btnAdulto.className = "px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 text-white/80 hover:text-white bg-transparent";
-        }
+        if (btnCrianca) btnCrianca.className = "px-2 py-1 rounded-md transition text-xs font-bold flex items-center gap-1 bg-amber-400 text-amber-950 shadow-xs border border-amber-500 cursor-pointer";
         if (bannerCrianca) bannerCrianca.classList.remove('hidden');
         if (badgeModal) {
           badgeModal.innerText = "Criança (Simples & Curto)";
           badgeModal.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900";
         }
-        if (cardCrianca) {
-          cardCrianca.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-amber-500 bg-amber-50 ring-2 ring-amber-400";
+        if (cardCrianca) cardCrianca.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-amber-500 bg-amber-50 ring-2 ring-amber-400 cursor-pointer";
+      } else if (modo === 'libras') {
+        if (btnLibras) btnLibras.className = "px-2 py-1 rounded-md transition text-xs font-bold flex items-center gap-1 bg-emerald-400 text-emerald-950 shadow-xs border border-emerald-500 cursor-pointer";
+        if (bannerLibras) bannerLibras.classList.remove('hidden');
+        if (badgeModal) {
+          badgeModal.innerText = "Libras (Glosas • jw.org/bzs)";
+          badgeModal.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900";
         }
-        if (cardAdulto) {
-          cardAdulto.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#dee2e6] bg-white";
-        }
+        if (cardLibras) cardLibras.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400 cursor-pointer";
       } else {
-        if (btnAdulto) {
-          btnAdulto.className = "px-2 py-1 rounded-md transition text-xs font-bold flex items-center gap-1 bg-white text-[#4a3b69] shadow-xs";
-        }
-        if (btnCrianca) {
-          btnCrianca.className = "px-2 py-1 rounded-md transition text-xs font-semibold flex items-center gap-1 text-white/80 hover:text-white bg-transparent";
-        }
-        if (bannerCrianca) bannerCrianca.classList.add('hidden');
+        if (btnAdulto) btnAdulto.className = "px-2 py-1 rounded-md transition text-xs font-bold flex items-center gap-1 bg-white text-[#4a3b69] shadow-xs cursor-pointer";
         if (badgeModal) {
           badgeModal.innerText = "Adulto (Completo)";
           badgeModal.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-[#4a3b69]";
         }
-        if (cardAdulto) {
-          cardAdulto.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#4a3b69] bg-purple-50 ring-2 ring-purple-400";
-        }
-        if (cardCrianca) {
-          cardCrianca.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#dee2e6] bg-white";
-        }
+        if (cardAdulto) cardAdulto.className = "p-2.5 rounded-lg border text-left transition flex flex-col gap-1 border-[#4a3b69] bg-purple-50 ring-2 ring-purple-400 cursor-pointer";
       }
     }
 
@@ -2104,45 +2083,7 @@ const htmlTemplate = `<!DOCTYPE html>
       await carregarNotasSalvas();
     }
 
-    function obterModoLibras() {
-      try {
-        return localStorage.getItem('jw_modo_libras') === '1';
-      } catch (e) {
-        return false;
-      }
-    }
 
-    function atualizarUIModoLibras() {
-      const ativo = obterModoLibras();
-      const banner = document.getElementById('banner-modo-libras');
-      const badgeTab = document.getElementById('badge-tab-libras-ativo');
-      const btnToggleHub = document.getElementById('btn-toggle-modo-libras');
-
-      if (banner) {
-        if (ativo) banner.classList.remove('hidden');
-        else banner.classList.add('hidden');
-      }
-      if (badgeTab) {
-        if (ativo) badgeTab.classList.remove('hidden');
-        else badgeTab.classList.add('hidden');
-      }
-      if (btnToggleHub) {
-        if (ativo) {
-          btnToggleHub.innerHTML = '✅ Modo Glosas ATIVO';
-          btnToggleHub.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer';
-        } else {
-          btnToggleHub.innerHTML = '🔓 Ativar Modo Glosas';
-          btnToggleHub.className = 'px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold transition shadow-xs cursor-pointer';
-        }
-      }
-    }
-
-    function alternarModoLibras(ativo) {
-      try {
-        localStorage.setItem('jw_modo_libras', ativo ? '1' : '0');
-      } catch (e) {}
-      atualizarUIModoLibras();
-    }
 
     function abrirModalPerfil() {
       const perfil = obterPerfilAtivo();
@@ -2177,9 +2118,8 @@ const htmlTemplate = `<!DOCTYPE html>
         }
       });
 
-      const localKey = modoPerfil === 'crianca'
-        ? \`jw_notas_\${perfil.id}_crianca_\${semanaAtiva}_\${modoAtual}\`
-        : \`jw_notas_\${perfil.id}_\${semanaAtiva}_\${modoAtual}\`;
+      const sufixoPerfil = modoPerfil === 'crianca' ? '_crianca' : (modoPerfil === 'libras' ? '_libras' : '');
+      const localKey = \`jw_notas_\${perfil.id}\${sufixoPerfil}_\${semanaAtiva}_\${modoAtual}\`;
 
       // 1. Salva localmente com chave isolada por perfil e modo (Adulto / Criança)
       localStorage.setItem(localKey, JSON.stringify(notas));
@@ -2197,7 +2137,7 @@ const htmlTemplate = `<!DOCTYPE html>
       // 3. Salva na nuvem no Supabase com user_id do perfil e item_key isolado
       try {
         const authToken = perfil.token ? ('Bearer ' + perfil.token) : ('Bearer ' + SUPABASE_CONFIG.key);
-        const itemKey = modoPerfil === 'crianca' ? 'todas_crianca' : 'todas';
+        const itemKey = modoPerfil === 'crianca' ? 'todas_crianca' : (modoPerfil === 'libras' ? 'todas_libras' : 'todas');
 
         // Verifica se já existe registro para atualizar (PATCH) ou criar (POST)
         const checkRes = await fetch(
@@ -2260,457 +2200,13 @@ const htmlTemplate = `<!DOCTYPE html>
       if (!silencioso) alert(\`✅ Anotações salvas no seu dispositivo (\${modoPerfil === 'crianca' ? 'Perfil Criança' : 'Perfil Adulto'})!\`);
     }
 
-    // ==========================================
-    // RENDERIZADOR 3: LIBRAS (LÍNGUA BRASILEIRA DE SINAIS)
-    // ==========================================
-    function renderizarLibras() {
-      const dadosMeio = bancoSemanasJW[semanaAtiva]?.meioSemana;
-      const dadosSent = bancoSemanasJW[semanaAtiva]?.fimSemana;
-      
-      const badgeEl = document.getElementById('badge-tipo-pub');
-      const titEl = document.getElementById('titulo-materia');
-      const subTitEl = document.getElementById('subtitulo-materia');
-      if (badgeEl) badgeEl.innerText = "🤟 Libras (Língua de Sinais)";
-      if (titEl) titEl.innerText = "Orientador & Respostas em Libras";
-      if (subTitEl) subTitEl.innerText = (dadosMeio?.titulo || \`Semana \${semanaAtiva}\`) + " — " + (dadosSent?.titulo || "");
-
-      const leitor = document.getElementById('conteudo-leitor');
-      if (!leitor) return;
-      let html = '';
-
-      // Banner Principal de Libras
-      html += \`
-        <div class="rounded-2xl border-2 border-emerald-500/30 bg-gradient-to-r from-emerald-50 via-teal-50/50 to-white p-5 sm:p-6 mb-6 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-start gap-3.5">
-              <span class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-2xl shadow-xs shrink-0">
-                🤟
-              </span>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
-                    Língua Brasileira de Sinais
-                  </span>
-                  <span class="text-[10px] text-[#6c757d] font-semibold">Semana \${semanaAtiva}</span>
-                </div>
-                <h2 class="text-base sm:text-lg font-bold text-[#212529] mt-1">
-                  Guia de Respostas e Estrutura Visual em Libras
-                </h2>
-                <p class="text-xs text-[#495057] mt-1 leading-relaxed">
-                  Ajuda prática para publicadores surdos, intérpretes e estudantes estruturarem comentários usando <strong>Glosas</strong>, <strong>Expressões Faciais Não Manuais (MNM)</strong> e <strong>Classificadores Espaciais</strong>.
-                </p>
-              </div>
-            </div>
-
-            <!-- Botão Direto JW.ORG Libras -->
-            <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-2 shadow-xs shrink-0 self-start sm:self-auto" title="Assistir aos vídeos oficiais da reunião em Libras no site jw.org">
-              <span>▶️</span> Assistir no JW.ORG (bzs)
-            </a>
-          </div>
-        </div>
-      \`;
-
-      // 0. MODO PREPARAÇÃO DA REUNIÃO EM LIBRAS (GLOSAS)
-      html += \`
-        <div class="rounded-2xl border-2 border-emerald-500/40 bg-emerald-50/70 p-4 sm:p-5 mb-6 shadow-2xs space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-200/70 px-2 py-0.5 rounded-md">
-                  Preparação Completa da Reunião
-                </span>
-                <a href="https://www.jw.org/bzs/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-emerald-700 underline hover:text-emerald-900">
-                  Fonte Oficial: jw.org/bzs ↗
-                </a>
-              </div>
-              <h3 class="text-sm sm:text-base font-bold text-[#212529] mt-1">
-                Modo Preparação em Libras (Glosas Resumidas)
-              </h3>
-              <p class="text-xs text-[#495057] mt-0.5">
-                Com este modo ativado, <strong>todas as respostas geradas</strong> nas abas <em>Vida e Ministério</em> e <em>A Sentinela</em> são resumidas automaticamente em <strong>GLOSAS</strong> para o seu comentário.
-              </p>
-            </div>
-            <button id="btn-toggle-modo-libras" onclick="alternarModoLibras(!obterModoLibras())" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer shrink-0 self-start sm:self-auto">
-              ✅ Modo Glosas ATIVO
-            </button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <button onclick="alternarModoLibras(true); alternarModoReuniao('meio_semana')" class="p-3 rounded-xl bg-white border border-emerald-300 hover:border-emerald-600 hover:bg-emerald-50 text-left transition flex items-center justify-between gap-2 shadow-3xs cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <span class="text-lg">📖</span>
-                <div>
-                  <span class="text-xs font-bold text-[#212529] block">Preparar Vida e Ministério em Glosas</span>
-                  <span class="text-[10px] text-[#6c757d]">Joias, Livro Coragem e partes em Libras</span>
-                </div>
-              </div>
-              <span class="text-emerald-700 font-bold text-sm">→</span>
-            </button>
-            <button onclick="alternarModoLibras(true); alternarModoReuniao('sentinela')" class="p-3 rounded-xl bg-white border border-emerald-300 hover:border-emerald-600 hover:bg-emerald-50 text-left transition flex items-center justify-between gap-2 shadow-3xs cursor-pointer">
-              <div class="flex items-center gap-2.5">
-                <span class="text-lg">📘</span>
-                <div>
-                  <span class="text-xs font-bold text-[#212529] block">Preparar A Sentinela em Glosas</span>
-                  <span class="text-[10px] text-[#6c757d]">Todos os parágrafos e revisão em Libras</span>
-                </div>
-              </div>
-              <span class="text-emerald-700 font-bold text-sm">→</span>
-            </button>
-          </div>
-        </div>
-      \`;
-
-      // 1. GERADOR INTERATIVO COM IA ESPECIALIZADO EM LIBRAS
-      const temaSent = dadosSent?.titulo || "Estudo de A Sentinela";
-      const leituraBiblica = dadosMeio?.secoes?.[0]?.itens?.[1]?.tempo ? dadosMeio?.titulo : "Leitura da semana";
-
-      html += \`
-        <div id="gerador-libras-ia" class="bg-white rounded-2xl border border-emerald-200 p-5 mb-6 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="text-lg">✨</span>
-              <div>
-                <h3 class="text-sm font-bold text-[#212529]">Assistente de Comentários em Libras (Gemini IA)</h3>
-                <p class="text-[11px] text-[#6c757d]">Estruture respostas em Glosas (MAIÚSCULAS), expressões corporais/faciais e ordem visual direta.</p>
-              </div>
-            </div>
-            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-              Gramática Visual
-            </span>
-          </div>
-
-          <!-- Sugestões Rápidas da Semana -->
-          <div>
-            <span class="text-[11px] font-bold text-[#6c757d] uppercase tracking-wider block mb-2">Perguntas Rápidas da Semana:</span>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button onclick="prepararPerguntaLibras('sentinela')" class="p-2.5 rounded-xl border border-emerald-100 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-left transition flex items-center gap-2 text-xs font-semibold text-[#212529]">
-                <span class="text-base shrink-0">📖</span>
-                <span class="truncate">A Sentinela: "\${temaSent}"</span>
-              </button>
-              <button onclick="prepararPerguntaLibras('joias')" class="p-2.5 rounded-xl border border-emerald-100 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-left transition flex items-center gap-2 text-xs font-semibold text-[#212529]">
-                <span class="text-base shrink-0">💎</span>
-                <span class="truncate">Joias Espirituais da Leitura</span>
-              </button>
-              <button onclick="prepararPerguntaLibras('livro')" class="p-2.5 rounded-xl border border-emerald-100 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-left transition flex items-center gap-2 text-xs font-semibold text-[#212529]">
-                <span class="text-base shrink-0">🦁</span>
-                <span class="truncate">Estudo de Livro (Coragem)</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Campo de Pergunta Personalizada -->
-          <div class="space-y-2">
-            <label class="text-xs font-bold text-[#495057] block">Pergunta ou ponto a comentar em Libras:</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="input-pergunta-libras" type="text" placeholder="Ex: O que aprendemos sobre Jeová no parágrafo 3?..." value="Como podemos demonstrar amor leal e perdão sincero na congregação?" class="flex-1 text-xs p-3 rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <button onclick="gerarOrientacaoLibras(this)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs shrink-0">
-                <span class="text-amber-300">✦</span> Estruturar em Libras
-              </button>
-            </div>
-          </div>
-
-          <!-- Textarea do Roteiro Gerado -->
-          <div class="pt-2">
-            <div class="flex items-center justify-between mb-1.5 text-[11px] text-[#6c757d]">
-              <span class="font-bold flex items-center gap-1.5 text-emerald-800">
-                <span>📝</span> Roteiro em Libras (Salvo Automaticamente):
-              </span>
-              <button type="button" onclick="copiarTexto('nota-libras-geral', this)" class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition flex items-center gap-1 shadow-3xs cursor-pointer">
-                📋 Copiar Roteiro
-              </button>
-            </div>
-            <textarea id="nota-libras-geral" placeholder="Toque em '✦ Estruturar em Libras' acima para gerar seu roteiro completo com Glosas e Expressões..." oninput="autoSalvarNotaLocal(this.id)" class="w-full text-xs p-3.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y leading-relaxed font-mono text-[#212529]" rows="6"></textarea>
-            <div id="feedback-nota-libras-geral"></div>
-          </div>
-        </div>
-      \`;
-
-      // 2. CARDS DAS PARTES DA SEMANA PREPARADOS PARA LIBRAS
-      html += \`
-        <div class="mb-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#212529] flex items-center gap-2">
-              <span>📚</span> Partes da Reunião desta Semana para Libras
-            </h3>
-            <span class="text-[11px] text-[#6c757d]">Comentários estruturados por parte</span>
-          </div>
-
-          <!-- Card: A Sentinela -->
-          <div class="bg-white rounded-2xl border border-[#dee2e6] p-5 shadow-2xs space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#dee2e6] pb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-[#4a3b69] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                  📖
-                </span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#4a3b69] bg-purple-50 px-2 py-0.5 rounded-md">
-                    Estudo de A Sentinela
-                  </span>
-                  <h4 class="text-xs sm:text-sm font-bold text-[#212529] mt-0.5">
-                    \${temaSent}
-                  </h4>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button onclick="gerarOrientacaoLibras(this, 'Como responder ao tema principal do estudo de A Sentinela: \${temaSent}?', 'nota-libras-sentinela')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                  <span class="text-amber-300">✦</span> Orientar em Libras
-                </button>
-                <button onclick="gerarOrientacaoLibras(this, 'Forneça apenas a sequência de GLOSAS em ordem direta para comentar o tema de A Sentinela: \${temaSent}', 'nota-libras-sentinela', 'glosas_only')" class="px-2.5 py-1.5 rounded-lg bg-[#f8f9fa] border border-[#dee2e6] hover:border-emerald-600 text-[#495057] hover:text-emerald-700 text-xs font-medium transition" title="Apenas sequência de sinais em maiúsculas">
-                  🤟 Só Glosas
-                </button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between mb-1 text-[11px] text-[#6c757d]">
-              <span class="font-bold">📝 Roteiro em Libras:</span>
-              <button type="button" onclick="copiarTexto('nota-libras-sentinela', this)" class="px-2 py-0.5 rounded bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition flex items-center gap-1 shadow-3xs cursor-pointer">
-                📋 Copiar
-              </button>
-            </div>
-            <textarea id="nota-libras-sentinela" placeholder="Anotações e roteiro do comentário de A Sentinela em Libras..." oninput="autoSalvarNotaLocal(this.id)" class="w-full text-xs p-3 rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-y leading-relaxed font-mono" rows="3"></textarea>
-            <div id="feedback-nota-libras-sentinela"></div>
-          </div>
-
-          <!-- Card: Joias Espirituais -->
-          <div class="bg-white rounded-2xl border border-[#dee2e6] p-5 shadow-2xs space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#dee2e6] pb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                  💎
-                </span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md">
-                    Tesouros da Palavra de Deus
-                  </span>
-                  <h4 class="text-xs sm:text-sm font-bold text-[#212529] mt-0.5">
-                    Joias Espirituais da Leitura da Bíblia
-                  </h4>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button onclick="gerarOrientacaoLibras(this, 'Identifique uma joia espiritual da leitura bíblica desta semana que mostre uma qualidade linda de Jeová e estruture o comentário em Libras com Glosas e expressão facial.', 'nota-libras-joias')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                  <span class="text-amber-300">✦</span> Orientar em Libras
-                </button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between mb-1 text-[11px] text-[#6c757d]">
-              <span class="font-bold">📝 Roteiro em Libras:</span>
-              <button type="button" onclick="copiarTexto('nota-libras-joias', this)" class="px-2 py-0.5 rounded bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition flex items-center gap-1 shadow-3xs cursor-pointer">
-                📋 Copiar
-              </button>
-            </div>
-            <textarea id="nota-libras-joias" placeholder="Roteiro em Libras sobre as Joias Espirituais da semana..." oninput="autoSalvarNotaLocal(this.id)" class="w-full text-xs p-3 rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-y leading-relaxed font-mono" rows="3"></textarea>
-            <div id="feedback-nota-libras-joias"></div>
-          </div>
-
-          <!-- Card: Estudo de Livro -->
-          <div class="bg-white rounded-2xl border border-[#dee2e6] p-5 shadow-2xs space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#dee2e6] pb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-[#9e2a2b] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                  🦁
-                </span>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#9e2a2b] bg-rose-50 px-2 py-0.5 rounded-md">
-                    Nossa Vida Cristã • Estudo de Livro
-                  </span>
-                  <h4 class="text-xs sm:text-sm font-bold text-[#212529] mt-0.5">
-                    Livro: "Seja Corajoso e Forte"
-                  </h4>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button onclick="gerarOrientacaoLibras(this, 'Como responder no Estudo de Livro de Congregação mostrando coragem e confiança em Jeová na prática? Formate em Libras com Glosas.', 'nota-libras-livro')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                  <span class="text-amber-300">✦</span> Orientar em Libras
-                </button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between mb-1 text-[11px] text-[#6c757d]">
-              <span class="font-bold">📝 Roteiro em Libras:</span>
-              <button type="button" onclick="copiarTexto('nota-libras-livro', this)" class="px-2 py-0.5 rounded bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition flex items-center gap-1 shadow-3xs cursor-pointer">
-                📋 Copiar
-              </button>
-            </div>
-            <textarea id="nota-libras-livro" placeholder="Roteiro em Libras para o Estudo de Livro de Congregação..." oninput="autoSalvarNotaLocal(this.id)" class="w-full text-xs p-3 rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-y leading-relaxed font-mono" rows="3"></textarea>
-            <div id="feedback-nota-libras-livro"></div>
-          </div>
-        </div>
-      \`;
-
-      // 3. GUIA VISUAL & MINI-GLOSSÁRIO DE SINAIS TEOCRÁTICOS FREQUENTES
-      html += \`
-        <div id="guia-sinais-teocraticos" class="bg-white rounded-2xl border border-emerald-200 p-5 mb-8 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">🤟</span>
-              <h3 class="text-sm font-bold text-[#212529]">Guia Rápido de Sinais Teocráticos em Libras</h3>
-            </div>
-            <span class="text-[11px] text-[#6c757d]">Convenções e Classificadores</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <!-- JEOVÁ -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">JEOVÁ</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Deus</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Mão com configuração em 'J' subindo em direção ao alto com expressão respeitosa e reverente.
-              </p>
-            </div>
-
-            <!-- JESUS -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">JESUS CRISTO</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Rei</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Toque do dedo médio na palma de cada mão alternadamente, relembrando os cravos na estaca de tortura.
-              </p>
-            </div>
-
-            <!-- BÍBLIA -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">BÍBLIA</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Palavra</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Sinal composto: sinal de <em>LIVRO</em> seguido do sinal de <em>DEUS / SAGRADO</em>.
-              </p>
-            </div>
-
-            <!-- ORAÇÃO -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">ORAÇÃO</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Adoração</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Mãos postas com palmas unidas à frente do peito, cabeça levemente inclinada e olhos respeitosos.
-              </p>
-            </div>
-
-            <!-- AMOR LEAL -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">AMOR LEAL</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Qualidade</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Sinal de <em>AMOR</em> no peito + mão firme em movimento constante para frente (firme, nunca acaba).
-              </p>
-            </div>
-
-            <!-- RESGATE -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">RESGATE</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Doutrina</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Sinal de <em>LIVRE / SALVAR</em> ou movimento de troca/pagamento em favor de libertação.
-              </p>
-            </div>
-
-            <!-- FÉ -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">FÉ</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Certeza</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Dedo indicador toca a têmpora (mente) e desce com firmeza e confiança sobre a palma da outra mão.
-              </p>
-            </div>
-
-            <!-- CONGREGAÇÃO -->
-            <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-emerald-900">CONGREGAÇÃO</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.2 rounded border border-emerald-200">Irmãos</span>
-              </div>
-              <p class="text-[11px] text-[#495057] leading-relaxed">
-                Sinal de <em>GRUPO / FAMÍLIA</em> unindo as mãos em círculo à frente do corpo + sinal de reunião.
-              </p>
-            </div>
-          </div>
-
-          <!-- Dicas Gramaticais de Libras -->
-          <div class="bg-emerald-50/80 rounded-xl p-3.5 border border-emerald-200/70 text-xs text-emerald-900 space-y-1.5">
-            <span class="font-bold block flex items-center gap-1.5">
-              <span>💡</span> Dicas Práticas para Comentar no Salão do Reino em Libras:
-            </span>
-            <ul class="list-disc list-inside space-y-1 text-[11px] text-emerald-800">
-              <li><strong>Ordem Visual Tópico-Comentário:</strong> Comece pelo contexto/tema e depois faça o comentário (ex: <em>BÍBLIA ENSINAR // NÓS AMOR MOSTRAR COMO?</em>).</li>
-              <li><strong>Elimine Artigos e Preposições:</strong> Não é necessário fazer sinais para "de", "para", "o", "a". A concordância é feita no espaço.</li>
-              <li><strong>Expressões Faciais Não Manuais (MNM):</strong> Sobrancelhas franzidas para perguntas com pronomes (<em>QUEM? ONDE? COMO?</em>) e sobrancelhas levantadas para perguntas de sim/não.</li>
-            </ul>
-          </div>
-        </div>
-      \`;
-
-      leitor.innerHTML = html;
-      atualizarUIModoLibras();
-    }
-
-    // Prepara a pergunta no input principal de Libras
-    function prepararPerguntaLibras(tipo) {
-      const dadosMeio = bancoSemanasJW[semanaAtiva]?.meioSemana;
-      const dadosSent = bancoSemanasJW[semanaAtiva]?.fimSemana;
-      const inp = document.getElementById('input-pergunta-libras');
-      if (!inp) return;
-
-      if (tipo === 'sentinela') {
-        const tema = dadosSent?.titulo || "A Sentinela";
-        inp.value = \`Como podemos responder com base no tema do estudo de A Sentinela: "\${tema}"?\`;
-      } else if (tipo === 'joias') {
-        inp.value = \`Que joia espiritual da leitura da Bíblia desta semana podemos comentar e como aplicar?\`;
-      } else if (tipo === 'livro') {
-        inp.value = \`No estudo de livro (Seja Corajoso), qual lição prática de fé e coragem podemos destacar?\`;
-      }
-
-      inp.focus();
-      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    // Chama o Gemini para formular a resposta em Libras com Glosas e Expressões
-    async function gerarOrientacaoLibras(btn, perguntaCustom = null, targetId = 'nota-libras-geral', modoSub = null) {
-      const inp = document.getElementById('input-pergunta-libras');
-      const pergunta = perguntaCustom || (inp ? inp.value.trim() : "");
-      if (!pergunta) {
-        alert("Por favor, digite uma pergunta ou escolha uma parte da reunião para estruturar em Libras.");
-        if (inp) inp.focus();
-        return;
-      }
-
-      const dadosSent = bancoSemanasJW[semanaAtiva]?.fimSemana;
-      const dadosMeio = bancoSemanasJW[semanaAtiva]?.meioSemana;
-      const contexto = \`Semana: \${semanaAtiva} | A Sentinela: "\${dadosSent?.titulo || ''}" | Meio de Semana: "\${dadosMeio?.titulo || ''}"\`;
-
-      let promptIA = "";
-      if (modoSub === 'glosas_only') {
-        promptIA = \`Para a pergunta: "\${pergunta}", forneça EXCLUSIVAMENTE a sequência direta de GLOSAS em letras MAIÚSCULAS na gramática de Libras (sem preposições orais), com a tradução equivalente em português abaixo.\`;
-      } else {
-        promptIA = \`Resuma a resposta para o comentário da reunião congregacional baseado na pergunta: "\${pergunta}" diretamente no modo GLOSAS.\\n\\n\` +
-          \`Estrutura obrigatória (curta e resumida para 20-35s):\\n\` +
-          \`1. 🤟 GLOSAS (RESUMO DO COMENTÁRIO): 2 a 3 linhas em MAIÚSCULAS, sem artigos ou preposições, na ordem visual (Tópico-Comentário).\\n\` +
-          \`2. 😊 MNM (EXPRESSÃO): 1 linha rápida com expressão facial e direção.\\n\` +
-          \`3. 📝 RESUMO EM PORTUGUÊS: 1 frase curta para conferência.\`;
-      }
-
-      await responderComIA(promptIA, contexto, targetId, btn, 'libras');
-    }
-
-
     // Recupera notas salvas do perfil ativo (respeitando seletor Adulto x Criança)
     async function carregarNotasSalvas() {
       const perfil = obterPerfilAtivo();
       const modoPerfil = obterModoPerfil();
-      const itemKey = modoPerfil === 'crianca' ? 'todas_crianca' : 'todas';
-      const localKey = modoPerfil === 'crianca'
-        ? \`jw_notas_\${perfil.id}_crianca_\${semanaAtiva}_\${modoAtual}\`
-        : \`jw_notas_\${perfil.id}_\${semanaAtiva}_\${modoAtual}\`;
+      const itemKey = modoPerfil === 'crianca' ? 'todas_crianca' : (modoPerfil === 'libras' ? 'todas_libras' : 'todas');
+      const sufixoPerfil = modoPerfil === 'crianca' ? '_crianca' : (modoPerfil === 'libras' ? '_libras' : '');
+      const localKey = \`jw_notas_\${perfil.id}\${sufixoPerfil}_\${semanaAtiva}_\${modoAtual}\`;
 
       // Limpa os textareas antes de carregar nova semana ou novo perfil
       document.querySelectorAll('textarea').forEach(t => {
